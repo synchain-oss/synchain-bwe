@@ -1,5 +1,6 @@
 # Second pr-agent for cross-checking: Claude Haiku 5.5 (effort xhigh), to confirm or challenge what the DeepSeek pr-agent
-# in pr-agent.yml says. It runs on Claude API credit (organisation secret CLAUDE_API_KEY_FOR_PR_REVIEW), billed by use. It
+# in pr-agent.yml says. The model is chosen by the central workflow from the provider (currently Claude Haiku 5.5).
+# It runs on Claude API credit (organisation secret CLAUDE_API_KEY_FOR_PR_REVIEW), billed by use. It
 # runs on PRs to every base and again on every push to the PR; drafts, forks, bot PRs and promotion PRs are skipped by
 # the called workflow. It only comments: it is not a required check and not part of the merge criteria. Its check name is
 # `pr-agent-claude / pr-agent`, not the `pr-agent / pr-agent` of pr-agent.yml.

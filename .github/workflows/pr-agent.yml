@@ -20,6 +20,10 @@ jobs:
     uses: Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@5d411aa54da0f04eb7fd0ded19e804b79c1d7dde # v1.3.4
     with:
       provider: opencode-go
+      # pr-agent-claude also reviews the same PR. Persistent mode rewrites "the latest comment with a pr-agent marker",
+      # whichever pr-agent wrote it, so this primary reviewer must also post a new comment on every push; otherwise it
+      # would overwrite the Claude run's comment.
+      persistent_comments: false
       base_branches: '["main"]'
       ignore_globs: '["LICENSES/*"]'
     secrets:
