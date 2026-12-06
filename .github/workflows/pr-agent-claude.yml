@@ -1,0 +1,43 @@
+# Second pr-agent for cross-checking: Claude Haiku 5.5 (effort xhigh), to confirm or challenge what the DeepSeek pr-agent
+# in pr-agent.yml says. The model is chosen by the central workflow from the provider (currently Claude Haiku 5.5).
+# It runs on Claude API credit (organisation secret CLAUDE_API_KEY_FOR_PR_REVIEW), billed by use. It
+# runs on PRs to every base and again on every push to the PR; drafts, forks, bot PRs and promotion PRs are skipped by
+# the called workflow. It only comments: it is not a required check and not part of the merge criteria. Its check name is
+# `pr-agent-claude / pr-agent`, not the `pr-agent / pr-agent` of pr-agent.yml.
+# describe: false: review only, no generated section appended to the PR body. review_labels: false: no Review effort /
+# Possible security concern labels; the DeepSeek run does that. Both runs comment as `github-actions`, so on the bases
+# listed in secondary_on_bases (main, the only long-lived branch here) the DeepSeek pr-agent is the primary reviewer and
+# this run is the secondary one.
+# persistent_comments: false: persistent mode rewrites "the latest comment with a pr-agent marker", whichever pr-agent
+# wrote it, and would also rewrite the comment in place on every push; here every push posts a new comment and neither
+# run overwrites the other.
+# The reference is pinned to a 40-character SHA with the tag in a trailing comment. Keep it the same as in pr-agent.yml,
+# and when moving it, check again that the shared workflow still puts the untrusted-data statement into
+# extra_instructions.
+name: PR Agent (Claude Haiku 5.5)
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions: {}
+
+jobs:
+  pr-agent-claude:
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    uses: Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@5d411aa54da0f04eb7fd0ded19e804b79c1d7dde # v1.3.4
+    with:
+      provider: anthropic
+      reasoning_effort: xhigh
+      base_branches: '["*"]'
+      secondary_on_bases: '["main"]'
+      describe: false
+      review_labels: false
+      persistent_comments: false
+      # Keep in step with pr-agent.yml.
+      ignore_globs: '["LICENSES/*"]'
+    secrets:
+      api_key: ${{ secrets.CLAUDE_API_KEY_FOR_PR_REVIEW }}
