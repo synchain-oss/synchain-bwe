@@ -4,8 +4,9 @@
 # the called workflow. It only comments: it is not a required check and not part of the merge criteria. Its check name is
 # `pr-agent-claude / pr-agent`, not the `pr-agent / pr-agent` of pr-agent.yml.
 # describe: false: review only, no generated section appended to the PR body. review_labels: false: no Review effort /
-# Possible security concern labels; the DeepSeek run does that. secondary_on_bases is the base where the DeepSeek
-# pr-agent is the primary reviewer (main, the only long-lived branch here): both share one comment identity.
+# Possible security concern labels; the DeepSeek run does that. Both runs comment as `github-actions`, so on the bases
+# listed in secondary_on_bases (main, the only long-lived branch here) the DeepSeek pr-agent is the primary reviewer and
+# this run is the secondary one.
 # persistent_comments: false: persistent mode rewrites "the latest comment with a pr-agent marker", whichever pr-agent
 # wrote it, and would also rewrite the comment in place on every push; here every push posts a new comment and neither
 # run overwrites the other.
@@ -19,10 +20,6 @@ on:
     types: [opened, reopened, ready_for_review, synchronize]
 
 permissions: {}
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
 
 jobs:
   pr-agent-claude:
