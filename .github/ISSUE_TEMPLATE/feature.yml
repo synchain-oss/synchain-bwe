@@ -2,6 +2,12 @@ name: 功能请求 / Feature request
 description: 建议新增能力 / Suggest a new capability
 labels: [type/feature, status/needs-triage]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        请不要上传真人录音、ceiling 文件或 `--report` 生成的 JSON 报告，也不要粘贴其中的数值，它们描述的是真实的人声。
+
+        Please don't upload recordings of a real voice, ceiling files or the JSON written by `--report`, and don't paste their values: they describe a real person's voice.
   - type: textarea
     id: problem
     attributes:
