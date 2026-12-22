@@ -75,8 +75,7 @@ jobs:
 
       # 供密之前的硬断言，都针对此刻固定下来的 head SHA：PR 的改动一旦触及 .github/workflows/，立即中止，
       # 不做 AI 审查；任何一步出错（接口、fetch、合并基）同样中止。断言通过后才把这个提交检出成游离 HEAD。
-      # 不用 gh pr checkout：它会建一个与 PR 分支同名的本地分支并检出，action 随后往同名分支 fetch 时 git
-      # 会拒绝写入当前检出的分支，fork PR 的审查因此失败。
+      # 不用 gh pr checkout：它检出的是分支当时的 head，还会建一个本地分支；这里只要上面固定的那个提交。
       - name: Pin the PR head and assert it does not touch workflows
         id: pin
         env:
