@@ -24,6 +24,8 @@ jobs:
       # whichever pr-agent wrote it, so this primary reviewer must also post a new comment on every push; otherwise it
       # would overwrite the Claude run's comment.
       persistent_comments: false
+      # No automatic Review effort / Possible security concern labels: they are not in .github/labels.json.
+      review_labels: false
       base_branches: '["main"]'
       ignore_globs: '["LICENSES/*"]'
     secrets:
