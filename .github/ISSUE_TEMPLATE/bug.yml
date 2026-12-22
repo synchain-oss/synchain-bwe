@@ -1,0 +1,33 @@
+name: 缺陷报告 / Bug report
+description: 报告错误的行为或显示 / Report incorrect behavior or display
+labels: [type/bug, status/needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请不要上传真人录音、ceiling 文件或 `--report` 生成的 JSON 报告，也不要粘贴其中的数值，它们描述的是真实的人声。安全漏洞请按 [SECURITY.md](https://github.com/synchain-oss/synchain-bwe/blob/main/SECURITY.md) 私下报告。
+
+        Please don't upload recordings of a real voice, ceiling files or the JSON written by `--report`, and don't paste their values: they describe a real person's voice. Report vulnerabilities privately, see [SECURITY.md](https://github.com/synchain-oss/synchain-bwe/blob/main/SECURITY.md).
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际发生了什么？ / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期是什么？ / What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 版本与环境 / Version and environment
+      description: 填写 synchain-bwe 的版本或提交、操作系统、Python 版本和运行的命令。 / Include the synchain-bwe version or commit, OS, Python version and the command you ran.
