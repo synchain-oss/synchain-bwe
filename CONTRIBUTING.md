@@ -27,8 +27,8 @@ them.
   request. Once every comment is handled and the review is clean, that pull request may be merged, also by an AI agent.
   Squash it and keep the `Signed-off-by` lines, or use a merge commit whose message has one: the sign-off check on the
   later pull request into `main` covers merge commits too. Nothing checks sign-offs before that, so look at them before
-  you merge. To bring a feature branch up to date, use `git merge --signoff origin/main`, not GitHub's "Update branch"
-  button.
+  you merge. To bring a feature branch up to date, run `git fetch origin` and `git merge --signoff origin/main`, not
+  GitHub's "Update branch" button. If the merge stops on a conflict, finish it with `git commit -s`.
 - A small change can skip the feature branch: take `feat/<slug>` from `main` and open the pull request into `main`.
 - Only the maintainer merges into `main`, creates tags and changes repository settings.
 - Pull requests from forks go to `main` and can use any branch name except `main`.
