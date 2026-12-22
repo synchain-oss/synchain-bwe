@@ -6,6 +6,7 @@
 !/.gitleaks-version
 !/.gitleaks-sha256
 !/.gitleaks.toml
+!/CLAUDE.md
 !/CONTRIBUTING.md
 !/LICENSE
 !/LICENSES/
@@ -31,6 +32,9 @@
 !/.github/workflows/*.yml
 !/.github/actions/*/action.yml
 !/.github/dependabot.yml
+!/.github/labels.json
+!/.github/ISSUE_TEMPLATE/bug.yml
+!/.github/ISSUE_TEMPLATE/feature.yml
 !/.github/CODEOWNERS
 !/.github/pull_request_template.md
 __pycache__/
