@@ -27,3 +27,17 @@ them.
   [Developer Certificate of Origin](https://developercertificate.org/): you have the right to submit the change under
   this project's MIT licence. To fix commits you forgot, `git rebase --signoff main`.
 - `bwe-gate` and `branch-gate` must pass before merging. AI reviewers comment on PRs; a maintainer decides.
+
+## Issues and labels
+
+The labels are listed in [.github/labels.json](.github/labels.json). When to use which one is described in the
+[organization's label standard](https://github.com/synchain-oss/ci-workflows/blob/main/labels/README.md).
+Maintainers set the labels, so outside contributors don't need to.
+
+- Every triaged open issue and every open pull request has exactly one `type/` label and one `prio/` label. The standard
+  lists the few cases where the priority can wait. A pull request takes both labels from its issue if it has one.
+- Maintainers and AI agents who open an issue directly set both labels right away and don't add `status/needs-triage`.
+  That one is only for issues that come in through an issue form.
+- A review finding that is left for later gets its own issue, with `source/review` as well. A vulnerability doesn't:
+  report it privately, see [SECURITY.md](SECURITY.md).
+- Don't create labels on GitHub that are not in `.github/labels.json`.
