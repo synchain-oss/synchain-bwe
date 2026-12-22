@@ -164,11 +164,24 @@ jobs:
           fi
           gh pr view "$PR_NUMBER" -R "$REPO" --json number,title,body,baseRefName,headRefName,headRefOid,commits,files > .ot-review/pr.json
           wc -c .ot-review/*
+          # PR 不得自带 .ot-review/：action 随后检出 PR 时，它提交的文件会回到这个目录，混进上面备好的材料。
+          planted=$(git ls-files -- .ot-review)
+          if [ -n "$planted" ]; then
+            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+              --body "该 PR 自带 .ot-review/ 下的文件，与审查材料的目录冲突，不能通过 /review 做 AI 审查；请维护者本地拉分支人工审。"
+            echo "::error::该 PR 自带 .ot-review/ 下的文件，与审查材料的目录冲突，不做 AI 审查，请维护者本地人工审。"
+            exit 1
+          fi
+          # 回到默认分支的提交再交给 action，PR 的代码由 action 自己检出（它的 docs/security.md 要求：工作区根目录不要
+          # 事先放不可信的检出）。这样 action 若跳过这个 PR，工作区就停在默认分支，后面的核对步骤会判红。
+          git checkout --quiet --detach "$GITHUB_SHA"
 
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          # 本 workflow 就是用来审 fork PR 的。action 从 v1.0.281 起默认跳过 fork PR，而且跳过时这一步仍是绿的。
+          allow_fork_prs: "true"
           track_progress: true # 由 action 托管追踪评论，不依赖模型自己去 gh pr comment
           prompt: |
             REPO: ${{ github.repository }}
@@ -270,6 +283,7 @@ jobs:
       # 事后核对，堵检查与使用之间的时间差：模型读的是 action 检出的提交（工作区 HEAD）。它与 pin 步骤
       # 固定的 SHA 不同，或 PR 的 head 已经变了，或索引里出现符号链接（mode 120000），本次结果都不可信：
       # 用固定文本回帖判作废、job 判红（不回显任何 PR 内容）。取不到其中任何一项也按不可信处理。
+      # action 跳过 PR 时步骤是绿的，但工作区还停在默认分支的提交，同样在这里判红。
       # always()：action 失败或被取消也核对；前置步骤没通过时 action 不会运行，不需要核对。
       - name: Verify the reviewed commit
         if: always() && steps.prepare.outcome == 'success'
@@ -289,7 +303,7 @@ jobs:
           if [ -z "$CHECKED_HEAD" ] || [ "$reviewed" != "$CHECKED_HEAD" ] || [ "$current" != "$CHECKED_HEAD" ] ||
             [ -n "$symlinks" ]; then
             gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
-              --body "审查期间 PR 有了新提交（或审查读到的不是 /review 时核对过的那个提交），本次 AI 审查结果作废；请维护者核对最新提交后重新 /review。"
+              --body "审查期间 PR 有了新提交，或审查没有读到 /review 时核对过的那个提交（原因见 job 日志），本次 AI 审查结果作废；请维护者核对后重新 /review。"
             echo "::error::审查读到的提交与 /review 时核对过的不一致，本次 AI 审查结果作废。"
             exit 1
           fi
