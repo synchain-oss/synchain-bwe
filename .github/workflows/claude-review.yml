@@ -2,8 +2,8 @@ name: Claude PR Review (Opus 5.6)
 
 # Claude (Opus 5.6) code review on the owner's Claude subscription (OAuth token, not billed by use). Review only. Skips
 # drafts, forks and dependabot. Tool limits, symlink refusal and the diff fetch are kept in Synchain-oss/ci-workflows;
-# only this repository's focus and background are here. deepseek-review.yml and review-dispatch.yml hold copies of them
-# (they do not sync by themselves): when you change one, change all three.
+# only the model and this repository's focus and background are here. deepseek-review.yml and review-dispatch.yml hold
+# copies of the focus and background (they do not sync by themselves): when you change one, change all three.
 
 on:
   pull_request:
