@@ -75,8 +75,7 @@ jobs:
 
       # 供密之前的硬断言，都针对此刻固定下来的 head SHA：PR 的改动一旦触及 .github/workflows/，立即中止，
       # 不做 AI 审查；任何一步出错（接口、fetch、合并基）同样中止。断言通过后才把这个提交检出成游离 HEAD。
-      # 不用 gh pr checkout：它会建一个与 PR 分支同名的本地分支并检出，action 随后往同名分支 fetch 时 git
-      # 会拒绝写入当前检出的分支，fork PR 的审查因此失败。
+      # 不用 gh pr checkout：它检出的是分支当时的 head，还会建一个本地分支；这里只要上面固定的那个提交。
       - name: Pin the PR head and assert it does not touch workflows
         id: pin
         env:
@@ -166,7 +165,7 @@ jobs:
           gh pr view "$PR_NUMBER" -R "$REPO" --json number,title,body,baseRefName,headRefName,headRefOid,commits,files > .ot-review/pr.json
           wc -c .ot-review/*
 
-      - uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -253,7 +252,7 @@ jobs:
           #   PR 自带的符号链接由前置步骤整体拒绝，之后的检出又关掉了 core.symlinks（见该步骤上方注释），
           #   不依赖 deny 规则对链接的判定。
           # - 已知前提（检查与使用之间的时间差）：action 在 tag 模式下会再 fetch 一次 PR head 并检出 PR 分支
-          #   （src/github/operations/branch.ts；fork PR 走 pull/N/head），模型读到的提交未必是前置步骤检查的那一份。
+          #   （src/github/operations/branch.ts；按它当时查到的 head SHA），模型读到的提交未必是前置步骤检查的那一份。
           #   本 workflow 审 fork PR，由 action 之后的 Verify the reviewed commit 步骤核对，不一致即判作废。
           # - job 有 actions: read 时，action 还会挂只读的 mcp__github_ci__* 工具（查 CI 状态与 run 详情；
           #   download_job_log 只把日志写到本地磁盘，日志里的 secret 已打码），不构成对外写出口。
