@@ -253,7 +253,7 @@ jobs:
           #   PR 自带的符号链接由前置步骤整体拒绝，之后的检出又关掉了 core.symlinks（见该步骤上方注释），
           #   不依赖 deny 规则对链接的判定。
           # - 已知前提（检查与使用之间的时间差）：action 在 tag 模式下会再 fetch 一次 PR head 并检出 PR 分支
-          #   （src/github/operations/branch.ts；fork PR 走 pull/N/head），模型读到的提交未必是前置步骤检查的那一份。
+          #   （src/github/operations/branch.ts；按它当时查到的 head SHA），模型读到的提交未必是前置步骤检查的那一份。
           #   本 workflow 审 fork PR，由 action 之后的 Verify the reviewed commit 步骤核对，不一致即判作废。
           # - job 有 actions: read 时，action 还会挂只读的 mcp__github_ci__* 工具（查 CI 状态与 run 详情；
           #   download_job_log 只把日志写到本地磁盘，日志里的 secret 已打码），不构成对外写出口。
