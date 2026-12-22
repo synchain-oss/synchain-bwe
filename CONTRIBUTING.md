@@ -22,11 +22,21 @@ them.
 
 ## Pull requests
 
-- Branch from `main`, and name the branch `feat/...` or `feature/...`. PRs from forks can use any name except `main`.
+- Each feature gets its own `feature/<name>` branch, taken from the latest `main`. Several can exist side by side.
+- Work on a feature happens on `feat/<slug>`, taken from its `feature/<name>` and sent back to that same branch by pull
+  request. Once every comment is handled and the review is clean, that pull request may be merged, also by an AI agent.
+  Squash it and keep the `Signed-off-by` lines, or use a merge commit whose message has one: the sign-off check on the
+  later pull request into `main` covers merge commits too.
+- A small change can skip the feature branch: take `feat/<slug>` from `main` and open the pull request into `main`.
+- Only the maintainer merges into `main`, creates tags and changes repository settings.
+- Pull requests from forks go to `main` and can use any branch name except `main`.
 - Sign off every commit with `git commit -s`. That adds a `Signed-off-by` line, which certifies the
   [Developer Certificate of Origin](https://developercertificate.org/): you have the right to submit the change under
-  this project's MIT licence. To fix commits you forgot, `git rebase --signoff main`.
-- `bwe-gate` and `branch-gate` must pass before merging. AI reviewers comment on PRs; a maintainer decides.
+  this project's MIT licence. To fix commits you forgot, `git rebase --signoff <base>`, where `<base>` is the branch
+  yours was taken from.
+- `bwe-gate` and `branch-gate` must pass before merging into `main`. A pull request into `feature/<name>` gets only
+  `bwe-gate`, and GitHub doesn't enforce it there: wait for it to pass before merging. AI reviewers comment on PRs;
+  for `main`, the maintainer decides.
 
 ## Issues and labels
 
