@@ -164,6 +164,12 @@ jobs:
           fi
           gh pr view "$PR_NUMBER" -R "$REPO" --json number,title,body,baseRefName,headRefName,headRefOid,commits,files > .ot-review/pr.json
           wc -c .ot-review/*
+          # PR 不得自带 .ot-review/：action 随后检出 PR 时，它提交的文件会回到这个目录，混进上面备好的材料。
+          planted=$(git ls-files -- .ot-review)
+          if [ -n "$planted" ]; then
+            echo "::error::该 PR 自带 .ot-review/ 下的文件，与审查材料的目录冲突，不做 AI 审查，请维护者本地人工审。"
+            exit 1
+          fi
           # 回到默认分支的提交再交给 action，PR 的代码由 action 自己检出（它的 docs/security.md 要求：工作区根目录不要
           # 事先放不可信的检出）。这样 action 若跳过这个 PR，工作区就停在默认分支，后面的核对步骤会判红。
           git checkout --quiet --detach "$GITHUB_SHA"
