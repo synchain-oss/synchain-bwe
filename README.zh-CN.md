@@ -1,12 +1,58 @@
+[English](README.md) | **简体中文**
+
 # synchain-bwe
 
-在本机给频宽不够的人声补上缺的高频，比如以 16、22.05 或 24 kHz 生成的 AI 人声。神经网络模型
-（[LavaSR](https://github.com/ysharma3501/LavaSR)）猜截止频率以上应该有什么；synchain-bwe 只借用它猜的频谱形状，
-音量逐帧跟着人声自己走，还可以用真人声音给亮度封顶。
+> 免费的命令行工具：给频宽不够的人声（比如 AI 人声）补上缺的高频，输出 48 kHz 的 WAV。
 
-> **状态：** 早期版本（0.1.0）。目前只在一种声音上测过：IndexTTS 2.0 以 22.05 kHz 生成的 77 句中文。用之前请先听结果。
+<p align="center"><img src="https://raw.githubusercontent.com/synchain-oss/.github/dev/branding/readme/synchain-bwe/raw-vs-bwe-zh.webp" alt="同一段人声的两张频谱图，0 到 24 kHz。左图直接用模型猜出来的高频：补的频段起点处下降 19 dB，一直到 24 kHz 有一层微弱的持续底噪，停顿处也有。右图是 synchain-bwe 处理后：下降 4 dB，补的频段到约 20 kHz 为止，停顿处是暗的" width="100%"></p>
+<p align="center"><sub>同一段人声的两个版本，由真实输出计算。左：直接用神经网络模型猜出来的高频（<code>--mode raw</code>）。右：同一份猜测，synchain-bwe 按人声本身调过电平，并让它从 16 kHz 起减弱、到 20 kHz 为零（默认模式）。人声是语音模型自带的 AI 声音（Qwen3-TTS，24 kHz），处理时没有给参考录音。</sub></p>
 
-[English](README.md)
+很多语音模型输出的人声是 16、22.05 或 24 kHz 的，放进 48 kHz 的工程里，人声最上面那一段是空的。synchain-bwe 保留原有的部分，在上面补一个频段，这个频段是神经网络模型（[LavaSR](https://github.com/ysharma3501/LavaSR)）猜出来的。它在终端里运行，没有窗口，也没有插件版。
+
+[官网](https://www.synchain.cn/zh) · [快速上手](#快速上手) · [全部命令](#用法) · [怎么做的](#怎么做的)
+
+> **状态：** 早期版本（0.1.0）。还没有发布版本，也没有上 PyPI，要用 pip 从本仓库安装。详细的测量目前只在[一种声音](#在一种声音上的测量结果)上做过。用之前请先听结果。
+
+## 为什么用 synchain-bwe
+
+- **把缺的那一段补上。** 上图这段音频的输入到 12 kHz 为止（橙线）。右图里，约 11 kHz 到约 20 kHz 是补上去的频段。
+- **原有的声音不动。** 补的频段开始的位置以下，输出和输入一样，只是重采样到 48 kHz。
+- **补的频段跟着人声走。** 它的音量逐帧取自人声本身，所以停顿处保持安静。上图是一段音频的例子：补的频段起点处，右图下降 4 dB，左图下降 19 dB；橙框里的停顿处，右图是暗的，左图有一层微弱的底噪。
+- **替你找截止频率。** `detect` 会显示文件在哪里截止。找不到明显截止频率的文件会跳过并报告。
+- **可以用真人声音封顶。** 给一段干净的真人录音（最好是这个 AI 声音所模仿的那个人，并经本人同意），synchain-bwe 就按那个声音的亮度给补的频段设一个上限。
+- **在你的电脑上运行。** 唯一的联网是第一次运行时下载一个约 56 MB 的模型。整个文件夹一条命令处理完，需要时还能输出 JSON 报告。
+
+## 快速上手
+
+需要 Python 3.10 以上和 git。命令可以自己敲，也可以交给编程助手（coding agent）去跑。
+
+1. 装进一个虚拟环境：
+
+   ```sh
+   python -m venv .venv
+   # Windows：.venv\Scripts\activate    macOS / Linux：source .venv/bin/activate
+   pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu   # 可选：体积小一些的 CPU 版
+   pip install "synchain-bwe @ git+https://github.com/synchain-oss/synchain-bwe"
+   ```
+
+2. 看看文件在哪里截止：
+
+   ```sh
+   synchain-bwe detect voice.wav
+   ```
+
+3. 补上频段：
+
+   ```sh
+   synchain-bwe process voice.wav -o voice_48k.wav
+   ```
+
+   加上 `-r real_voice_48k.wav`，就用一段真人录音给补的频段封顶（见[参考录音](#参考录音)）。
+
+第一次运行会从 Hugging Face 下载两个文件（约 56 MB），是 [YatharthS/LavaSR](https://huggingface.co/YatharthS/LavaSR)
+固定版本里的 `enhancer_v2`，加载前用 SHA-256 核对两个文件。`synchain-bwe fetch` 可以提前下载；已有副本用 `--model-dir` 指过去。
+
+自动测试在 Linux 和 Windows 上运行，macOS 还没有测过。
 
 ## 怎么做的
 
@@ -22,11 +68,13 @@
    稍低一点，按每个文件自动找（`detect` 两个都会显示），也可以用 `--crossover` 指定。每个文件首尾 20 毫秒渐入渐出。
 
 为什么不直接用模型的输出？在测试的声音上，它猜得比截止频率下面人声真实存在的内容低约 15 dB，16 kHz 以上主要是一层不跟着说话走的
-嘶声，停顿里也有。`--mode raw` 输出的就是这个版本，可以拿来对比。
+嘶声，停顿里也有。`--mode raw` 输出的就是这个版本，可以拿来对比。页面顶部那张图的左边就是这个版本，用的是另一个声音：Qwen3-TTS
+自带的一个声音（图里标的“底噪”就是这层嘶声）。这个声音的 12 段音频里，截止处的台阶（图上标的下降，10.5–11 kHz 对
+11.5–12 kHz）在 raw 模式下是 17.0–21.7 dB，不给参考录音的默认模式下是 3.7–6.5 dB。图里这一段是 12 段里默认模式台阶最小的。
 
 ## 在一种声音上的测量结果
 
-IndexTTS 2.0 以 22.05 kHz 生成的 77 句（约 10.3 kHz 以下完整，11 kHz 以上没有内容）。参考录音是这个 AI 声音所模仿的那个人的
+IndexTTS 2.0 以 22.05 kHz 生成的 77 句中文（约 10.3 kHz 以下完整，11 kHz 以上没有内容）。参考录音是这个 AI 声音所模仿的那个人的
 19 秒 48 kHz 录音，经本人同意使用。
 
 | | 输入 | `--mode raw` | 按原声电平，带参考 |
@@ -43,20 +91,7 @@ IndexTTS 2.0 以 22.05 kHz 生成的 77 句（约 10.3 kHz 以下完整，11 kHz
   （测试脉冲上中位数 1.8 毫秒），很轻，比紧跟着的齿音低 15–30 dB。作为对照，参考录音本身约 11% 的语音帧超过它自己的上限 3 dB 以上。
 - 不给参考录音就没有封顶，只有最多抬 24 dB 和滚降。
 - synchain-bwe 没有在 7 kHz 以下就截止的输入上测过（LavaSR 自己说它接受 8 kHz 及以上采样率的输入）。
-
-## 安装
-
-需要 Python 3.10 以上和 git。
-
-```sh
-python -m venv .venv
-# Windows：.venv\Scripts\activate    macOS / Linux：source .venv/bin/activate
-pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu   # 可选：体积小一些的 CPU 版
-pip install "synchain-bwe @ git+https://github.com/synchain-oss/synchain-bwe"
-```
-
-第一次运行会从 Hugging Face 下载两个文件（约 56 MB），是 [YatharthS/LavaSR](https://huggingface.co/YatharthS/LavaSR)
-固定版本里的 `enhancer_v2`，加载前用 SHA-256 核对两个文件。`synchain-bwe fetch` 可以提前下载；已有副本用 `--model-dir` 指过去。
+- 其他声音只简单跑过：Qwen3-TTS 和 Kokoro 的六个自带声音（24 kHz），共 30 段短音频，没有给参考录音。这些只核对了电平，没有试听记录。
 
 ## 用法
 
@@ -107,3 +142,10 @@ synchain-bwe process voice.wav -o raw.wav --mode raw            # 模型原样�
   [langtech-bsc 分支](https://github.com/langtech-bsc/vocos)、固定提交作为依赖安装。
 
 synchain-bwe 与 LavaSR、Vocos 的作者没有关联，也未获其认可。
+
+## Synchain 的其他项目
+
+synchain-bwe 由 [Synchain](https://www.synchain.cn/zh) 制作。
+
+- [SCVB](https://github.com/synchain-oss/scvb)：多轨人声的自动声像与音量平衡
+- [Synchain CLI](https://github.com/synchain-oss/synchain-cli)：在终端里管理 Synchain 项目
