@@ -5,8 +5,8 @@
 > A free command-line tool that adds the missing high band to voices that stop too low, such as AI voices, and writes a
 > 48 kHz WAV.
 
-<p align="center"><img src="https://raw.githubusercontent.com/synchain-oss/.github/94a4aacc31bce9e19d2fd560398eb18be23e0883/branding/readme/synchain-bwe/raw-vs-bwe-en.webp" alt="Two spectrograms of the same clip, from 0 to 24 kHz. Left, the model's guess used directly: the level drops 19 dB where the added band starts, and a faint steady hiss reaches up to 24 kHz, also in the pause. Right, after synchain-bwe: the drop is 4 dB, the added band ends at about 20 kHz, and the pause is dark" width="100%"></p>
-<p align="center"><sub>Two versions of the same clip, drawn from real output. Left: the high band as a neural model guesses it, used directly (<code>--mode raw</code>). Right: the same guess after synchain-bwe has matched its level to the voice and faded it out between 16 and 20 kHz (the default mode). The voice is a stock AI voice (Qwen3-TTS, 24 kHz); no reference recording was used. Of 12 clips of this voice, this one has the smallest drop on the right (range 3.7 to 6.5 dB).</sub></p>
+<p align="center"><img src="https://raw.githubusercontent.com/synchain-oss/.github/0de39ee5697868f54c64d65d42384de9993b44cf/branding/readme/synchain-bwe/raw-vs-bwe-en.webp" alt="Two spectrograms of the same clip, from 0 to 24 kHz, with the level over time below each. Left, the model's guess used directly: the level drops 19 dB where the added band starts, and a steady hiss reaches up to 24 kHz; in the pause it falls only 13 dB. Right, after synchain-bwe: the drop is 4 dB, the added band ends at about 20 kHz, and in the pause it falls 46 dB" width="100%"></p>
+<p align="center"><sub>Two versions of the same clip, drawn from real output. Left: the high band as a neural model guesses it, used directly (<code>--mode raw</code>). Right: the same guess after synchain-bwe has matched its level to the voice and faded it out between 16 and 20 kHz (the default mode). The voice is a stock AI voice (Qwen3-TTS, 24 kHz); no reference recording was used. The curves show how loud the voice and the added band are over time. Of 12 clips of this voice, this one has the smallest drop at the start of the added band on the right (range 3.7 to 6.5 dB).</sub></p>
 
 Many speech models write their voices at 16, 22.05 or 24 kHz, so in a 48 kHz project the top of the voice is empty.
 synchain-bwe keeps the part you have and adds a band above it, guessed by a neural model
@@ -19,13 +19,14 @@ synchain-bwe keeps the part you have and adds a band above it, guessed by a neur
 
 ## Why synchain-bwe
 
-- **Fills the gap.** The input in the picture ends at 12 kHz (the orange line). On the right, everything from about
-  11 kHz up to about 20 kHz is the added band.
+- **Fills the gap.** The input in the picture ends at 12 kHz (the orange line). On the right, the added band takes over
+  just below that, at about 11 kHz, and goes up to about 20 kHz.
 - **Leaves the voice you have alone.** Below the point where the added band begins, the output is the input, resampled
   to 48 kHz.
 - **The added band follows the voice.** Its level is set from the voice itself, frame by frame, so pauses stay quiet.
   The picture shows this for one clip. Where the added band starts, the level drops 4 dB on the right and 19 dB on the
-  left. In the pause (orange box), the right side is dark and the left side has a faint hiss.
+  left. In the pause (orange box), the band above 16 kHz falls 46 dB on the right and only 13 dB on the left, where a
+  steady hiss remains.
 - **Finds the cutoff for you.** `detect` shows where a file stops. Files with no clear cutoff are skipped and reported.
 - **Can be held to a real voice.** Give it a clean recording of a real voice, best the person the AI voice was made
   from, with their consent, and the added band is capped at how bright that voice gets.
@@ -58,7 +59,7 @@ You need Python 3.10 or newer and git. You can type the commands yourself or let
    ```
 
    Add `-r real_voice_48k.wav` to cap the band with a recording of a real voice (see
-   [The reference recording](#the-reference-recording)).
+   [The reference recording](#the-reference-recording)). To write over the file you just made, also add `--force`.
 
 The first run downloads two files (about 56 MB) from Hugging Face, the `enhancer_v2` part of
 [YatharthS/LavaSR](https://huggingface.co/YatharthS/LavaSR) at a fixed revision, and checks both by SHA-256 before
@@ -89,7 +90,10 @@ voice's real content just below the cutoff, and above 16 kHz it was mostly a ste
 pauses included. `--mode raw` writes that version, for comparison. The left panel of the picture at the top shows that
 version for another voice, a stock voice of Qwen3-TTS. Over 12 clips of that voice, the step at the cutoff (the drop
 marked in the picture, 10.5-11 kHz against 11.5-12 kHz) was 17.0 to 21.7 dB in raw mode and 3.7 to 6.5 dB in the
-default mode without a reference. The clip in the picture has the smallest default step of the 12.
+default mode without a reference. The clip in the picture has the smallest default step of the 12. Between 12 and
+16 kHz the raw guess does follow this voice, only too quietly. Above 16 kHz it rises with the loud sounds but never gets
+quieter than its hiss: in the pauses (9 of the 12 clips have one) it falls 11 to 15 dB, against 41 to 46 dB in the
+default mode.
 
 ## Measured on one voice
 
