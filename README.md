@@ -30,8 +30,8 @@ synchain-bwe keeps the part you have and adds a band above it, guessed by a neur
 - **Finds the cutoff for you.** `detect` shows where a file stops. Files with no clear cutoff are skipped and reported.
 - **Can be held to a real voice.** Give it a clean recording of a real voice, best the person the AI voice was made
   from, with their consent, and the added band is capped at how bright that voice gets.
-- **Runs on your computer.** The only network access is one model download of about 56 MB on the first run. Whole
-  folders go through in one command, with a JSON report if you ask for one.
+- **Runs on your computer.** Once installed, the only network access is one model download of about 56 MB on the first
+  run. Whole folders go through in one command, with a JSON report if you ask for one.
 
 ## Quick start
 
