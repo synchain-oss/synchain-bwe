@@ -5,8 +5,8 @@
 > A free command-line tool that adds the missing high band to voices that stop too low, such as AI voices, and writes a
 > 48 kHz WAV.
 
-<p align="center"><img src="https://raw.githubusercontent.com/synchain-oss/.github/dev/branding/readme/synchain-bwe/raw-vs-bwe-en.webp" alt="Two spectrograms of the same clip, from 0 to 24 kHz. Left, the model's guess used directly: the level drops 19 dB where the added band starts, and a faint steady hiss reaches up to 24 kHz, also in the pause. Right, after synchain-bwe: the drop is 4 dB, the added band ends at about 20 kHz, and the pause is dark" width="100%"></p>
-<p align="center"><sub>Two versions of the same clip, drawn from real output. Left: the high band as a neural model guesses it, used directly (<code>--mode raw</code>). Right: the same guess after synchain-bwe has matched its level to the voice and faded it out between 16 and 20 kHz (the default mode). The voice is a stock AI voice (Qwen3-TTS, 24 kHz); no reference recording was used.</sub></p>
+<p align="center"><img src="https://raw.githubusercontent.com/synchain-oss/.github/94a4aacc31bce9e19d2fd560398eb18be23e0883/branding/readme/synchain-bwe/raw-vs-bwe-en.webp" alt="Two spectrograms of the same clip, from 0 to 24 kHz. Left, the model's guess used directly: the level drops 19 dB where the added band starts, and a faint steady hiss reaches up to 24 kHz, also in the pause. Right, after synchain-bwe: the drop is 4 dB, the added band ends at about 20 kHz, and the pause is dark" width="100%"></p>
+<p align="center"><sub>Two versions of the same clip, drawn from real output. Left: the high band as a neural model guesses it, used directly (<code>--mode raw</code>). Right: the same guess after synchain-bwe has matched its level to the voice and faded it out between 16 and 20 kHz (the default mode). The voice is a stock AI voice (Qwen3-TTS, 24 kHz); no reference recording was used. Of 12 clips of this voice, this one has the smallest drop on the right (range 3.7 to 6.5 dB).</sub></p>
 
 Many speech models write their voices at 16, 22.05 or 24 kHz, so in a 48 kHz project the top of the voice is empty.
 synchain-bwe keeps the part you have and adds a band above it, guessed by a neural model
@@ -93,8 +93,8 @@ default mode without a reference. The clip in the picture has the smallest defau
 
 ## Measured on one voice
 
-77 lines of Chinese speech from an IndexTTS 2.0 voice at 22.05 kHz (full to about 10.3 kHz, nothing above 11 kHz). The reference was a 19 s
-48 kHz recording of the person the AI voice was made from, used with their consent.
+77 lines of Chinese speech from an IndexTTS 2.0 voice at 22.05 kHz (full to about 10.3 kHz, nothing above 11 kHz). The
+reference was a 19 s 48 kHz recording of the person the AI voice was made from, used with their consent.
 
 | | Input | `--mode raw` | matched, with reference |
 |---|---|---|---|

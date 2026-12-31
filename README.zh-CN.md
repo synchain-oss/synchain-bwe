@@ -4,8 +4,8 @@
 
 > 免费的命令行工具：给频宽不够的人声（比如 AI 人声）补上缺的高频，输出 48 kHz 的 WAV。
 
-<p align="center"><img src="https://raw.githubusercontent.com/synchain-oss/.github/dev/branding/readme/synchain-bwe/raw-vs-bwe-zh.webp" alt="同一段人声的两张频谱图，0 到 24 kHz。左图直接用模型猜出来的高频：补的频段起点处下降 19 dB，一直到 24 kHz 有一层微弱的持续底噪，停顿处也有。右图是 synchain-bwe 处理后：下降 4 dB，补的频段到约 20 kHz 为止，停顿处是暗的" width="100%"></p>
-<p align="center"><sub>同一段人声的两个版本，由真实输出计算。左：直接用神经网络模型猜出来的高频（<code>--mode raw</code>）。右：同一份猜测，synchain-bwe 按人声本身调过电平，并让它从 16 kHz 起减弱、到 20 kHz 为零（默认模式）。人声是语音模型自带的 AI 声音（Qwen3-TTS，24 kHz），处理时没有给参考录音。</sub></p>
+<p align="center"><img src="https://raw.githubusercontent.com/synchain-oss/.github/94a4aacc31bce9e19d2fd560398eb18be23e0883/branding/readme/synchain-bwe/raw-vs-bwe-zh.webp" alt="同一段人声的两张频谱图，0 到 24 kHz。左图直接用模型猜出来的高频：补的频段起点处下降 19 dB，一直到 24 kHz 有一层微弱的持续底噪，停顿处也有。右图是 synchain-bwe 处理后：下降 4 dB，补的频段到约 20 kHz 为止，停顿处是暗的" width="100%"></p>
+<p align="center"><sub>同一段人声的两个版本，由真实输出计算。左：直接用神经网络模型猜出来的高频（<code>--mode raw</code>）。右：同一份猜测，synchain-bwe 按人声本身调过电平，并让它从 16 kHz 起减弱、到 20 kHz 为零（默认模式）。人声是语音模型自带的 AI 声音（Qwen3-TTS，24 kHz），处理时没有给参考录音。这个声音一共测了 12 段，这一段的右图下降最小（范围 3.7–6.5 dB）。</sub></p>
 
 很多语音模型输出的人声是 16、22.05 或 24 kHz 的，放进 48 kHz 的工程里，人声最上面那一段是空的。synchain-bwe 保留原有的部分，在上面补一个频段，这个频段是神经网络模型（[LavaSR](https://github.com/ysharma3501/LavaSR)）猜出来的。它在终端里运行，没有窗口，也没有插件版。
 
